@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outpatient Registration & Clinical Scheduling System</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside>
+        <div class="brand">
+            <span>🏥 Outpatient System</span>
+        </div>
+        <ul class="nav-links">
+            <li><button class="active" onclick="switchTab('dashboard', this)">📊 Dashboard</button></li>
+            <li><button onclick="switchTab('patients', this)">👤 Patient Registration</button></li>
+            <li><button onclick="switchTab('appointments', this)">📅 Appointment Scheduling</button></li>
+            <li><button onclick="switchTab('doctors', this)">🩺 Doctor Schedule</button></li>
+        </ul>
+    </aside>
+
+    <!-- Main Section -->
+    <main>
+        <header>
+            <h1 id="page-title">Dashboard Overview</h1>
+        </header>
+
+        <div class="content-body">
+
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Registered Patients</h3>
+                        <div class="value" id="stat-patients">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Scheduled Appointments</h3>
+                        <div class="value" id="stat-appointments">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Doctors On Duty</h3>
+                        <div class="value" id="stat-doctors">0</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Today's Consultation Queue</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient Name</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queue-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PATIENT REGISTRATION TAB -->
+            <div id="patients" class="tab-content">
+                <div class="card">
+                    <h2>Register New Patient</h2>
+                    <form id="patient-form" onsubmit="registerPatient(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="p-name" required placeholder="e.g. John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <select id="p-gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" id="p-age" required min="0" max="120" placeholder="e.g. 30">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="text" id="p-phone" required placeholder="012-345-678">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label>Medical History / Notes</label>
+                            <textarea id="p-history" rows="2" placeholder="Allergies, chronic illness, etc."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Register Patient</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Patient Directory</h2>
+                    <div class="search-bar">
+                        <input type="text" id="patient-search" placeholder="Search patients by name or phone..." onkeyup="filterPatients()">
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Gender</th>
+                                <th>Age</th>
+                                <th>Phone</th>
+                                <th>History</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patient-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- APPOINTMENT SCHEDULING TAB -->
+            <div id="appointments" class="tab-content">
+                <div class="card">
+                    <h2>Schedule New Appointment</h2>
+                    <form id="appointment-form" onsubmit="scheduleAppointment(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Select Patient</label>
+                                <select id="appt-patient" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Select Doctor</label>
+                                <select id="appt-doctor" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Date</label>
+                                <input type="date" id="appt-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Time Slot</label>
+                                <input type="time" id="appt-time" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Book Appointment</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Appointments List</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Appointment ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointment-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DOCTOR SCHEDULE MANAGEMENT TAB -->
+            <div id="doctors" class="tab-content">
+                <div class="card">
+                    <h2>Add New Doctor</h2>
+                    <form id="doctor-form" onsubmit="addDoctor(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Doctor Name</label>
+                                <input type="text" id="doc-name" required placeholder="Dr. Smith">
+                            </div>
+                            <div class="form-group">
+                                <label>Specialty / Department</label>
+                                <input type="text" id="doc-specialty" required placeholder="Cardiology">
+                            </div>
+                            <div class="form-group">
+                                <label>Shift Status</label>
+                                <select id="doc-status">
+                                    <option value="On Duty">On Duty</option>
+                                    <option value="Off Duty">Off Duty</option>
+                                    <option value="On Leave">On Leave</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Add Doctor</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Doctor Rosters & Status Management</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Doctor Name</th>
+                                <th>Specialty</th>
+                                <th>Current Status</th>
+                                <th>Toggle Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctor-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Initial Data Stores
+        let patients = [
+            { id: 101, name: "Sok Dara", gender: "Male", age: 34, phone: "012-345-678", history: "None" },
+            { id: 102, name: "Chan Vany", gender: "Female", age: 28, phone: "098-765-432", history: "Mild Asthma" }
+        ];
+
+        let doctors = [
+            { id: 1, name: "Dr. Sokha", specialty: "General Medicine", status: "On Duty" },
+            { id: 2, name: "Dr. Piseth", specialty: "Cardiology", status: "On Duty" },
+            { id: 3, name: "Dr. Leakhena", specialty: "Pediatrics", status: "Off Duty" }
+        ];
+
+        let appointments = [
+            { id: 501, patientName: "Sok Dara", doctorName: "Dr. Sokha", dateTime: "2026-10-25 09:00", status: "Scheduled" }
+        ];
+
+        // Navigation Tab Switcher
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-links button').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'patients': 'Patient Registration Module',
+                'appointments': 'Appointment Scheduling Module',
+                'doctors': 'Doctor Schedule Management'
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+            
+            refreshUI();
+        }
+
+        // Refresh Data and UI Elements
+        function refreshUI() {
+            renderDashboard();
+            renderPatients();
+            renderDoctors();
+            renderAppointments();
+            populateDropdowns();
+        }
+
+        // Render Dashboard Stats and Queue
+        function renderDashboard() {
+            document.getElementById('stat-patients').innerText = patients.length;
+            document.getElementById('stat-appointments').innerText = appointments.filter(a => a.status === 'Scheduled').length;
+            document.getElementById('stat-doctors').innerText = doctors.filter(d => d.status === 'On Duty').length;
+
+            const queueBody = document.getElementById('queue-table-body');
+            queueBody.innerHTML = '';
+            appointments.forEach(app => {
+                queueBody.innerHTML += `
+                    <tr>
+                        <td>${app.dateTime}</td>
+                        <td>${app.patientName}</td>
+                        <td>${app.doctorName}</td>
+                        <td><span class="badge ${app.status.toLowerCase()}">${app.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Patient Module Functions
+        function registerPatient(e) {
+            e.preventDefault();
+            const newPatient = {
+                id: Date.now().toString().slice(-4),
+                name: document.getElementById('p-name').value,
+                gender: document.getElementById('p-gender').value,
+                age: document.getElementById('p-age').value,
+                phone: document.getElementById('p-phone').value,
+                history: document.getElementById('p-history').value || 'None'
+            };
+            patients.push(newPatient);
+            document.getElementById('patient-form').reset();
+            refreshUI();
+        }
+
+        function renderPatients() {
+            const tbody = document.getElementById('patient-table-body');
+            tbody.innerHTML = '';
+            patients.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.gender}</td>
+                        <td>${p.age}</td>
+                        <td>${p.phone}</td>
+                        <td>${p.history}</td>
+                        <td><button class="btn" style="padding: 4px 10px; font-size: 0.8rem; background: var(--danger);" onclick="deletePatient(${p.id})">Delete</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deletePatient(id) {
+            patients = patients.filter(p => p.id != id);
+            refreshUI();
+        }
+
+        function filterPatients() {
+            const query = document.getElementById('patient-search').value.toLowerCase();
+            const tbody = document.getElementById('patient-table-body');
+            tbody.innerHTML = '';
+            patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query)).forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.gender}</td>
+                        <td>${p.age}</td>
+                        <td>${p.phone}</td>
+                        <td>${p.history}</td>
+                        <td><button class="btn" style="padding: 4px 10px; font-size: 0.8rem; background: var(--danger);" onclick="deletePatient(${p.id})">Delete</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Doctor Module Functions
+        function addDoctor(e) {
+            e.preventDefault();
+            const newDoc = {
+                id: doctors.length + 1,
+                name: document.getElementById('doc-name').value,
+                specialty: document.getElementById('doc-specialty').value,
+                status: document.getElementById('doc-status').value
+            };
+            doctors.push(newDoc);
+            document.getElementById('doctor-form').reset();
+            refreshUI();
+        }
+
+        function renderDoctors() {
+            const tbody = document.getElementById('doctor-table-body');
+            tbody.innerHTML = '';
+            doctors.forEach(d => {
+                let badgeClass = d.status === 'On Duty' ? 'on-duty' : d.status === 'Off Duty' ? 'off-duty' : 'on-leave';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>DOC-${d.id}</td>
+                        <td>${d.name}</td>
+                        <td>${d.specialty}</td>
+                        <td><span class="badge ${badgeClass}">${d.status}</span></td>
+                        <td>
+                            <select onchange="updateDoctorStatus(${d.id}, this.value)">
+                                <option value="On Duty" ${d.status === 'On Duty' ? 'selected' : ''}>On Duty</option>
+                                <option value="Off Duty" ${d.status === 'Off Duty' ? 'selected' : ''}>Off Duty</option>
+                                <option value="On Leave" ${d.status === 'On Leave' ? 'selected' : ''}>On Leave</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateDoctorStatus(id, newStatus) {
+            const doc = doctors.find(d => d.id === id);
+            if(doc) {
+                doc.status = newStatus;
+                refreshUI();
+            }
+        }
+
+        // Appointment Module Functions
+        function populateDropdowns() {
+            const pSelect = document.getElementById('appt-patient');
+            pSelect.innerHTML = '';
+            patients.forEach(p => {
+                pSelect.innerHTML += `<option value="${p.name}">${p.name} (ID: ${p.id})</option>`;
+            });
+
+            const dSelect = document.getElementById('appt-doctor');
+            dSelect.innerHTML = '';
+            doctors.filter(d => d.status === 'On Duty').forEach(d => {
+                dSelect.innerHTML += `<option value="${d.name}">${d.name} - ${d.specialty}</option>`;
+            });
+        }
+
+        function scheduleAppointment(e) {
+            e.preventDefault();
+            const date = document.getElementById('appt-date').value;
+            const time = document.getElementById('appt-time').value;
+            const newAppt = {
+                id: Date.now().toString().slice(-4),
+                patientName: document.getElementById('appt-patient').value,
+                doctorName: document.getElementById('appt-doctor').value,
+                dateTime: `${date} ${time}`,
+                status: "Scheduled"
+            };
+            appointments.push(newAppt);
+            document.getElementById('appointment-form').reset();
+            refreshUI();
+        }
+
+        function renderAppointments() {
+            const tbody = document.getElementById('appointment-table-body');
+            tbody.innerHTML = '';
+            appointments.forEach(a => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>APT-${a.id}</td>
+                        <td>${a.patientName}</td>
+                        <td>${a.doctorName}</td>
+                        <td>${a.dateTime}</td>
+                        <td><span class="badge ${a.status.toLowerCase()}">${a.status}</span></td>
+                        <td>
+                            <select onchange="updateAppointmentStatus('${a.id}', this.value)">
+                                <option value="Scheduled" ${a.status === 'Scheduled' ? 'selected' : ''}>Scheduled</option>
+                                <option value="Completed" ${a.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                <option value="Cancelled" ${a.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateAppointmentStatus(id, status) {
+            const appt = appointments.find(a => a.id == id);
+            if(appt) {
+                appt.status = status;
+                refreshUI();
+            }
+        }
+
+        // Initial Load
+        window.onload = function() {
+            refreshUI();
+        };
+    </script>
+</body>
+</html>
