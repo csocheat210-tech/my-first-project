@@ -1,9 +1,9 @@
 # Student & Library Management System
 
 ## Run
-1. Extract the ZIP file.
-2. Open the `student_library_management` folder in VS Code.
-3. Open `index.html` in a browser, or use the VS Code Live Server extension.
+
+1. Open the `student_library_management` folder in VS Code.
+2. Open `index.html` in a browser, or use the VS Code Live Server extension.
 
 ## Demo login
 - Username: `admin`
